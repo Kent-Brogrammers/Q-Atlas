@@ -1,5 +1,27 @@
 # Q-Atlas
 
+Small quantum computing experiments that run next to the classical way of solving the
+same problem, including a compiler that turns a Python optimization function into a
+quantum circuit. Built by five Kent State students for Qiskit Fall Fest 2026 at Ohio State.
+
+## Quick start
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Node.js 22.17+.
+No IBM account is needed. On Linux or macOS:
+
+```sh
+git clone https://github.com/Kent-Brogrammers/Q-Atlas.git
+cd Q-Atlas
+(cd backend && uv sync --locked --all-extras)
+(cd frontend && npm ci)
+./dev.sh
+```
+
+Then open <http://127.0.0.1:5173/compiler/>, press **Convert Python**, and press
+**Run local comparison**. For Windows and Intel Macs, see [Setup and run](#setup-and-run).
+
+## Project status
+
 **All five experiments now support physical IBM QPUs and classical/QPU analytics.**
 Open **Physical QPU Analytics** (`/hardware/`) for completed measurements from
 `ibm_marrakesh`, job `dbr0sthabdes73fp2v60`. See the
@@ -131,6 +153,8 @@ features. The original file and its casing are preserved.
 
 ## Setup and run
 
+Q-Atlas runs on Linux, macOS, and Windows.
+
 Prerequisites: Python 3.11+ (Developer 3 uses Python 3.12), [uv](https://docs.astral.sh/uv/getting-started/installation/),
 and Node.js 22.17+ (22 LTS or 24+). The lockfiles pin resolved compatible packages.
 SvelteKit uses TypeScript 6; the OpenAPI generator is isolated in a workspace
@@ -146,6 +170,19 @@ uv sync --locked --all-extras
 QATLAS_ENABLE_COMPILER_AER=1 uv run --locked --all-extras uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
+On Windows, use PowerShell for the backend instead:
+
+```powershell
+cd backend
+uv sync --locked --all-extras
+$env:QATLAS_ENABLE_COMPILER_AER = "1"
+uv run --locked --all-extras uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+On an Intel Mac, replace `--all-extras` with `--extra quantum` in both commands: one IBM
+hardware dependency has no prebuilt Intel Mac package. Everything except submitting new
+IBM jobs still works.
+
 The extras install NumPy, SciPy, Qiskit, Qiskit Aer, and NetworkX, which the local
 experiments need. No IBM account is needed. For API/contract work only, plain
 `uv sync --locked` is enough, but running experiments then reports the missing extra.
@@ -159,7 +196,7 @@ npm run dev
 ```
 
 From the repository root, after installing dependencies, start both servers from one
-terminal (Bash 4.3+):
+terminal on Linux or macOS:
 
 ```sh
 ./dev.sh
