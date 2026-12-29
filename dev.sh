@@ -5,10 +5,6 @@ set -euo pipefail
 
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-if (( BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 3) )); then
-    printf 'Use Bash 4.3 or newer to run dev.sh.\n' >&2
-    exit 1
-fi
 if ! command -v npm >/dev/null 2>&1; then
     printf 'npm is missing. Install Node.js first; see README.md.\n' >&2
     exit 1
@@ -55,7 +51,13 @@ server_pids+=("$!")
 ) </dev/null &
 server_pids+=("$!")
 
+# macOS ships Bash 3.2, which has no `wait -n`, so poll for the first server to stop.
+while kill -0 "${server_pids[0]}" 2>/dev/null && kill -0 "${server_pids[1]}" 2>/dev/null; do
+    sleep 0.5
+done
+stopped="${server_pids[0]}"
+if kill -0 "$stopped" 2>/dev/null; then stopped="${server_pids[1]}"; fi
 status=0
-wait -n "${server_pids[@]}" || status=$?
+wait "$stopped" || status=$?
 printf '\nA server stopped; shutting down the development servers.\n'
 exit "$status"

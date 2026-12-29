@@ -17,6 +17,7 @@ from time import perf_counter
 
 from app.compiler.pipeline import prepare_benchmark
 from app.experiments.optimization.solvers import run_classical
+from app.file_lock import exclusive_lock
 from app.quantum.qaoa import _best_sample
 from app.quantum.qaoa_optimization import optimize_qaoa_angles
 from app.schemas.compiler_hardware import (
@@ -221,16 +222,13 @@ def _submit(backend, circuit, request):
 
 
 def submit(request: CompilerHardwareRequest):
-    import fcntl
-
     config = QAOAConfig(p=1, shots=request.shots, max_iterations=20, timeout_seconds=30)
     plan = prepare_benchmark(request.source, config)
     # prepare_benchmark enforces the compiler's shared one-to-six-input limit.
     token, instance, folder, budget = _settings()
     path = folder / f"{request.request_id}.json"
     # Cross-process lock only for reservation/claim; never across remote calls.
-    with (folder / "reservation.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with exclusive_lock(folder / "reservation.lock"):
         if path.exists():
             existing = _read(path)
             if (

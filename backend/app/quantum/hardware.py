@@ -1,11 +1,11 @@
 """Durable, bounded IBM job execution for all five workspaces; no automatic simulation."""
 
-import fcntl
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from time import perf_counter
 
 from app.compiler import hardware as ibm
+from app.file_lock import exclusive_lock
 from app.schemas.hardware import HardwareJob, HardwareReadiness, HardwareRequest
 
 
@@ -104,8 +104,7 @@ def submit(request: HardwareRequest):
     folder.mkdir(mode=0o700, exist_ok=True)
     path = folder / f"{request.request_id}.json"
     identity = problem_id(request)
-    with (root / "reservation.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with exclusive_lock(root / "reservation.lock"):
         if path.exists():
             existing = _read(path)
             if (
@@ -155,8 +154,7 @@ def submit(request: HardwareRequest):
         )
         ibm._write(path, record)
     # Serialize submission with status/recovery so polling cannot overwrite an acknowledgement.
-    with path.with_suffix(".lock").open("a") as operation_lock:
-        fcntl.flock(operation_lock, fcntl.LOCK_EX)
+    with exclusive_lock(path.with_suffix(".lock")):
         try:
             circuits = prepare(request, record)
             with ibm._quiet_sdk():
@@ -275,8 +273,7 @@ def refresh(request_id, *, cancel=False):
                 "backend/instance before submitting again."
             ),
         )
-    with path.with_suffix(".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with exclusive_lock(path.with_suffix(".lock")):
         record = _read(path)
         if record.measurement_complete or record.status in (
             "FAILED_BEFORE_SUBMISSION",
