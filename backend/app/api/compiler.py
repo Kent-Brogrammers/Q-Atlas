@@ -69,6 +69,7 @@ def benchmark(request: CompilerBenchmarkRequest) -> CompilerBenchmarkResult | JS
                 ErrorDetail(
                     code="NOT_IMPLEMENTED",
                     message="Compiler comparison execution is disabled on this server. "
+                    "Start the backend with QATLAS_ENABLE_COMPILER_AER=1 or use ./dev.sh. "
                     "Source conversion and comparison planning remain available.",
                 ),
             )
@@ -89,7 +90,8 @@ def benchmark(request: CompilerBenchmarkRequest) -> CompilerBenchmarkResult | JS
             501,
             ErrorDetail(
                 code="NOT_IMPLEMENTED",
-                message="Compiler Aer comparison requires the backend quantum dependencies.",
+                message="Compiler Aer comparison requires the backend quantum extra: "
+                "uv sync --locked --all-extras.",
             ),
         )
     except TimeoutError:

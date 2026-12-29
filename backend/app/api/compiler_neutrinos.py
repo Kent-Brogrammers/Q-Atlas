@@ -34,7 +34,7 @@ def generate(request: NeutrinoSource) -> CompiledNeutrino | JSONResponse:
             501,
             ErrorDetail(
                 code="NOT_IMPLEMENTED",
-                message="Install the locked quantum dependencies to generate neutrino circuits.",
+                message="Neutrino circuits need the quantum extra: uv sync --locked --all-extras.",
             ),
         )
 

@@ -142,13 +142,13 @@ From the repository root, in the backend terminal:
 
 ```sh
 cd backend
-uv sync --locked
-uv run --locked uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+uv sync --locked --all-extras
+QATLAS_ENABLE_COMPILER_AER=1 uv run --locked --all-extras uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-This installs only API/dev dependencies. Quantum developers also run
-`uv sync --locked --all-extras` and use `uv run --locked --all-extras ...` so uv retains
-NumPy, SciPy, Qiskit, Qiskit Aer, and NetworkX. No IBM account is needed.
+The extras install NumPy, SciPy, Qiskit, Qiskit Aer, and NetworkX, which the local
+experiments need. No IBM account is needed. For API/contract work only, plain
+`uv sync --locked` is enough, but running experiments then reports the missing extra.
 
 In a separate terminal, from the repository root:
 
