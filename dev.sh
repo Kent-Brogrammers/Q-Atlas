@@ -14,7 +14,7 @@ if ! command -v npm >/dev/null 2>&1; then
     exit 1
 fi
 if [[ ! -x "$PROJECT_ROOT/backend/.venv/bin/python" ]]; then
-    printf 'Backend environment missing. Run uv sync --locked in backend/ first.\n' >&2
+    printf 'Backend environment missing. Run uv sync --locked --all-extras in backend/ first.\n' >&2
     exit 1
 fi
 if [[ ! -x "$PROJECT_ROOT/frontend/node_modules/.bin/vite" ]]; then

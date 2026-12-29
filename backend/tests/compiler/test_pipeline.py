@@ -456,7 +456,7 @@ def test_missing_optional_dependencies_are_sanitized(client, mock_runners):
     mock_runners[1].side_effect = ImportError("private installation details")
     response = client.post("/api/compiler/benchmark", json={"source": SOURCE})
     assert response.status_code == 501
-    assert "quantum dependencies" in response.json()["error"]["message"]
+    assert "uv sync --locked --all-extras" in response.json()["error"]["message"]
     assert "private" not in response.text
 
 

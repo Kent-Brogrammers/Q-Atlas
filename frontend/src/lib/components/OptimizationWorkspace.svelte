@@ -96,16 +96,14 @@
     } catch (cause) {
       if (version === revision)
         error =
-          cause instanceof ApiError && cause.status === 501 && source !== undefined
-            ? 'Local compiler execution is disabled. Start the backend with QATLAS_ENABLE_COMPILER_AER=1, or use ./dev.sh which enables local comparisons.'
-            : cause instanceof ApiError
-              ? [
-                  cause.message,
-                  ...(cause.body.error.diagnostics ?? []).map((item) => item.message)
-                ].join(' ')
-              : cause instanceof Error
-                ? cause.message
-                : 'Comparison failed.';
+          cause instanceof ApiError
+            ? [
+                cause.message,
+                ...(cause.body.error.diagnostics ?? []).map((item) => item.message)
+              ].join(' ')
+            : cause instanceof Error
+              ? cause.message
+              : 'Comparison failed.';
     } finally {
       running = false;
     }
